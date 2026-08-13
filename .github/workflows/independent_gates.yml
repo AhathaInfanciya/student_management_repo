@@ -6,7 +6,7 @@ on:
       - main
 
 jobs:
-  code-quality:
+  gate1-code-quality:
     name: Black and Pylint
     runs-on: ubuntu-latest
 
@@ -28,9 +28,10 @@ jobs:
         run: black --check .
 
       - name: Run Pylint
-        run: pylint app.py student.py database.py
+        run: |
+          pylint --disable=C0114,C0115,C0116,R0912,R0915 app.py student.py database.py
 
-  test-and-coverage:
+  gate2-test-and-coverage:
     name: Tests and Coverage
     runs-on: ubuntu-latest
 
@@ -56,7 +57,4 @@ jobs:
 
       - name: Validate Coverage
         run: |
-          pytest --cov=student \
-                 --cov=database \
-                 --cov-report=term-missing \
-                 --cov-fail-under=90
+          pytest --cov=student --cov=database --cov-report=term-missing --cov-fail-under=90

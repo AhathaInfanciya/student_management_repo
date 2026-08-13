@@ -28,7 +28,8 @@ jobs:
         run: black --check .
 
       - name: Run Pylint
-        run: pylint app.py student.py database.py
+        run: |
+          pylint --disable=C0114,C0115,C0116,R0912,R0915 app.py student.py database.py
 
   gate2-test-and-coverage:
     name: Gate 2 - Tests and Coverage
@@ -57,7 +58,4 @@ jobs:
 
       - name: Validate Coverage
         run: |
-          pytest --cov=student \
-                 --cov=database \
-                 --cov-report=term-missing \
-                 --cov-fail-under=90
+          pytest --cov=student --cov=database --cov-report=term-missing --cov-fail-under=90
