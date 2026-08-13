@@ -3,7 +3,7 @@ name: Quality Gates Pipeline
 on:
   push:
     branches:
-      - feature/code-quality-gate
+      - main
 
 jobs:
 
