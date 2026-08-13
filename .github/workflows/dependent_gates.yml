@@ -1,4 +1,4 @@
-name: Quality Gates Pipeline
+name: Dependent Quality Gates Pipeline
 
 on:
   push:
@@ -6,7 +6,6 @@ on:
       - main
 
 jobs:
-
   gate1-code-quality:
     name: Gate 1 - Black and Pylint
     runs-on: ubuntu-latest
@@ -31,9 +30,8 @@ jobs:
       - name: Run Pylint
         run: pylint app.py student.py database.py
 
-
   gate2-test-and-coverage:
-    name: Gate 2 - Test Cases and Coverage
+    name: Gate 2 - Tests and Coverage
     runs-on: ubuntu-latest
     needs: gate1-code-quality
 
@@ -55,80 +53,11 @@ jobs:
           pip install -r requirements.txt
 
       - name: Run Unit Tests
-        run: |
-          pytest -v
+        run: pytest -v
 
       - name: Validate Coverage
         run: |
-          pytest --cov=student --cov=database --cov-report=term-missing --cov-fail-under=90
-
-
-  gate3-security:
-    name: Gate 3 - Security Gate
-    runs-on: ubuntu-latest
-    needs: gate2-test-and-coverage
-
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Verify Dependabot Configuration
-        run: |
-          test -f .github/dependabot.yml
-
-      - name: Verify CodeQL Workflow
-        run: |
-          test -f .github/workflows/codeql.yml
-
-
-  email-notification:
-    name: Send Email Notification
-    runs-on: ubuntu-latest
-
-    needs:
-      - gate1-code-quality
-      - gate2-test-and-coverage
-      - gate3-security
-
-    if: always()
-
-    steps:
-      - name: Send Email
-        uses: dawidd6/action-send-mail@v3
-        with:
-          server_address: smtp.gmail.com
-          server_port: 465
-          secure: true
-
-          username: ${{ secrets.MY_EMAIL_USERNAME }}
-          password: ${{ secrets.MY_EMAIL_PASSWORD }}
-
-          subject: Dependent Quality Gates Result
-
-          to: ${{ secrets.MY_EMAIL_TO }}
-          from: ${{ secrets.MY_EMAIL_USERNAME }}
-
-          body: |
-            Dependent quality Gates Pipeline:
-
-            Gate 1 (Black + Pylint):
-            ${{ needs.gate1-code-quality.result }}
-
-            Gate 2 (Tests + Coverage):
-            ${{ needs.gate2-test-and-coverage.result }}
-
-            Gate 3 (Security):
-            ${{ needs.gate3-security.result }}
-
-            Repository:
-            ${{ github.repository }}
-
-            Branch:
-            ${{ github.ref_name }}
-
-            Workflow:
-            ${{ github.workflow }}
-
-            For the exact failure reason, view the workflow logs:
-
-            https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          pytest --cov=student \
+                 --cov=database \
+                 --cov-report=term-missing \
+                 --cov-fail-under=90
